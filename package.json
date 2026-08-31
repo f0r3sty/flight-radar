@@ -1,0 +1,40 @@
+{
+  "name": "flight-radar",
+  "version": "1.0.0",
+  "description": "航班扫描雷达 - 实时航班 + 风云卫星云图",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --mac"
+  },
+  "author": "liguanghui",
+  "license": "MIT",
+  "build": {
+    "appId": "com.liguanghui.flightradar",
+    "productName": "航班扫描雷达",
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "assets/**/*"
+    ],
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "icon": "assets/icon.icns",
+      "category": "public.app-category.utilities"
+    },
+    "directories": {
+      "output": "dist"
+    }
+  },
+  "devDependencies": {
+    "electron": "^44.0.0",
+    "electron-builder": "^26.15.3"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4"
+  }
+}

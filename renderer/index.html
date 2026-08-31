@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src * data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src *" />
+  <title>航班扫描雷达</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="map"></div>
+
+  <div id="topbar">
+    <div id="alertWrap">
+      <div id="alertDot"></div>
+      <span id="alertText">等待航班数据…</span>
+    </div>
+    <div class="stat"><span class="statNum" id="statAlert">0</span><span class="statLabel">警示圈内</span></div>
+    <div class="stat"><span class="statNum" id="statTotal">0</span><span class="statLabel">雷达扫描</span></div>
+    <div class="stat"><span class="statNum" id="statHeight">0</span><span class="statLabel">最大高度 m</span></div>
+    <div class="spacer"></div>
+    <div id="srcStatus" class="srcStatus ok">数据源 ● 正常</div>
+    <div id="radarStatus" class="cloudStatus ok">雷达 ● 关闭</div>
+  </div>
+
+  <div id="sidepanel">
+    <div class="panelHead">实时航班</div>
+    <div class="viewSwitch">
+      <button id="viewPlane" class="active">✈ 飞机</button>
+      <button id="viewWeather">☁ 天气</button>
+    </div>
+    <div class="panelFilters">
+      <label class="mini"><span>地图源</span>
+        <select id="mapSource">
+          <option value="gaode" selected>高德</option>
+          <option value="osm">OSM</option>
+        </select>
+      </label>
+      <label class="mini"><span>警示半径</span>
+        <select id="alertRadius">
+          <option value="30">30 km</option>
+          <option value="60">60 km</option>
+          <option value="100" selected>100 km</option>
+          <option value="200">200 km</option>
+        </select>
+      </label>
+      <label class="mini"><span>刷新间隔</span>
+        <select id="refreshInterval">
+          <option value="15000">15 秒</option>
+          <option value="20000" selected>20 秒</option>
+          <option value="30000">30 秒</option>
+          <option value="60000">60 秒</option>
+        </select>
+      </label>
+      <label class="mini"><span>雷达透明度</span>
+        <input type="range" id="cloudOpacity" min="0" max="100" value="55" />
+      </label>
+      <label class="mini checkbox">
+        <input type="checkbox" id="alertSound" /> 警示音
+      </label>
+      <label class="mini">
+        <button id="mapRefresh" class="miniBtn">刷新地图</button>
+      </label>
+    </div>
+    <div class="flightList" id="flightList">
+      <div class="empty">警示圈内暂无航班</div>
+    </div>
+    <div class="panelFoot">
+      <button id="settingsBtn">设置</button>
+      <span class="footInfo">数据：OpenSky · 云图：FY4B</span>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal hidden">
+    <div class="modalBox">
+      <h3>设置</h3>
+      <p class="hint">OpenSky 免费注册后填入账号可提高请求频率（100 次/分钟）。不填则匿名限流（每天约 400 次）。注册地址：opensky-network.org</p>
+      <label>OpenSky 用户名 <input id="setUser" type="text" placeholder="留空则匿名" /></label>
+      <label>OpenSky 密码 <input id="setPass" type="password" placeholder="留空则匿名" /></label>
+      <div class="modalBtns">
+        <button id="modalSave">保存</button>
+        <button id="modalClose">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
