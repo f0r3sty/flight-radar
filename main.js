@@ -33,7 +33,7 @@ async function fetchAircraft(bbox) {
   const params = hasBox
     ? `lamin=${bbox.latMin}&lomin=${bbox.lonMin}&lamax=${bbox.latMax}&lomax=${bbox.lonMax}`
     : '';
-  const url = `https://opensky-network.org/api/states/all?${params}`;
+  const url = `https://opensky-network.org/api/states/all?${params}&extended=1`;
   try {
     const headers = {};
     if (cfg.openSkyUser && cfg.openSkyPass) {
