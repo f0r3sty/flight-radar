@@ -58,10 +58,10 @@
       </label>
       <label class="mini"><span>刷新间隔</span>
         <select id="refreshInterval">
-          <option value="15000">15 秒</option>
-          <option value="20000" selected>20 秒</option>
           <option value="30000">30 秒</option>
-          <option value="60000">60 秒</option>
+          <option value="60000" selected>60 秒</option>
+          <option value="120000">2 分钟</option>
+          <option value="300000">5 分钟</option>
         </select>
       </label>
       <label class="mini"><span>雷达透明度</span>
@@ -78,6 +78,7 @@
       <div class="empty">警示圈内暂无航班</div>
     </div>
     <div class="panelFoot">
+      <button id="widgetBtn">挂件</button>
       <button id="settingsBtn">设置</button>
       <span class="footInfo">数据：OpenSky · 云图：FY4B</span>
     </div>
@@ -86,9 +87,10 @@
   <div id="settingsModal" class="modal hidden">
     <div class="modalBox">
       <h3>设置</h3>
-      <p class="hint">OpenSky 免费注册后填入账号可提高请求频率（100 次/分钟）。不填则匿名限流（每天约 400 次）。注册地址：opensky-network.org</p>
-      <label>OpenSky 用户名 <input id="setUser" type="text" placeholder="留空则匿名" /></label>
-      <label>OpenSky 密码 <input id="setPass" type="password" placeholder="留空则匿名" /></label>
+      <p class="hint">OpenSky 已废弃「用户名+密码」认证，改用 OAuth2。请登录 opensky-network.org → Account 页 → 创建 API client，把 client_id / client_secret 填到这里（标准用户每天 4000 credits，匿名仅 400）。</p>
+      <label>Client ID <input id="setClientId" type="text" placeholder="留空则匿名" /></label>
+      <label>Client Secret <input id="setClientSecret" type="password" placeholder="留空则匿名" /></label>
+      <label>每日额度上限 <input id="setBudget" type="number" min="100" max="4000" placeholder="3500" /></label>
       <div class="modalBtns">
         <button id="modalSave">保存</button>
         <button id="modalClose">关闭</button>

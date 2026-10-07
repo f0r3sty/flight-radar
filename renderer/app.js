@@ -368,7 +368,7 @@
 
   // ---------- 状态 ----------
   const state = {
-    refreshMs: 20000,
+    refreshMs: 60000,
     alertRadiusKm: 100,
     cloudOpacity: 0.55,
     alertSound: false,
@@ -785,7 +785,20 @@
   }
 
   // ---------- 数据轮询 ----------
+  const GLOBAL_MIN_MS = 240000; // 全球视野最小刷新间隔（一次全球请求=4 credits）
+  const BBOX_MIN_MS = 30000;
   let pollTimer = null;
+
+  function nextDelay() {
+    const isGlobal = map.getZoom() <= 4;
+    return Math.max(state.refreshMs, isGlobal ? GLOBAL_MIN_MS : BBOX_MIN_MS);
+  }
+
+  function scheduleNext(ms) {
+    clearTimeout(pollTimer);
+    pollTimer = setTimeout(poll, ms != null ? ms : nextDelay());
+  }
+
   async function poll() {
     const isGlobal = map.getZoom() <= 4;
     let bbox = null;
@@ -798,25 +811,30 @@
         lonMax: b.getEast(),
       };
     }
+    let delay = nextDelay();
     try {
       const res = await window.radar.getAircraft(bbox);
       if (res.ok) {
         state.aircraft = res.aircraft;
         $('srcStatus').className = 'srcStatus ok';
-        $('srcStatus').textContent = '数据源 ● ' + res.aircraft.length + ' 架';
+        const cr = res.remaining != null ? ` · 额度 ${res.remaining}` : '';
+        $('srcStatus').textContent = '数据源 ● ' + res.aircraft.length + ' 架' + cr;
         renderAircraft();
         renderDetail();
       } else if (res.throttled) {
         $('srcStatus').className = 'srcStatus warn';
         $('srcStatus').textContent = `节流中（${res.wait}s）`;
+      } else if (res.budget) {
+        $('srcStatus').className = 'srcStatus warn';
+        $('srcStatus').textContent = res.message || '今日额度已用尽';
+        delay = 10 * 60 * 1000;
       } else if (res.rateLimited) {
-        const hrs = res.retryAfterSeconds ? (res.retryAfterSeconds / 3600).toFixed(0) : '';
+        const hrs = res.retryAfterSeconds ? (res.retryAfterSeconds / 3600).toFixed(1) : '';
         $('srcStatus').className = 'srcStatus err';
         $('srcStatus').textContent = hrs
           ? `数据源受限 · 约 ${hrs} 小时后恢复，已自动降频`
           : '数据源受限 · 自动降频重试中';
-        clearInterval(pollTimer);
-        pollTimer = setInterval(poll, 5 * 60 * 1000);
+        delay = Math.max((res.retryAfterSeconds || 0) * 1000, 10 * 60 * 1000);
       } else {
         $('srcStatus').className = 'srcStatus err';
         $('srcStatus').textContent = '数据源错误 · 稍后重试';
@@ -826,6 +844,7 @@
       $('srcStatus').textContent = '获取失败';
     }
     updateAlert();
+    scheduleNext(delay);
   }
 
   // ---------- 事件 ----------
@@ -835,8 +854,7 @@
   });
   $('refreshInterval').addEventListener('change', (e) => {
     state.refreshMs = Number(e.target.value);
-    clearInterval(pollTimer);
-    pollTimer = setInterval(poll, state.refreshMs);
+    scheduleNext();
   });
   $('cloudOpacity').addEventListener('input', (e) => {
     state.cloudOpacity = Number(e.target.value) / 100;
@@ -873,18 +891,21 @@
   map.on('moveend zoomend', persistView);
 
   // 设置弹窗
+  $('widgetBtn').addEventListener('click', () => window.radar.openWidget());
   const settingsBtn = $('settingsBtn');
   settingsBtn.addEventListener('click', async () => {
     const cfg = await window.radar.getConfig();
-    $('setUser').value = cfg.openSkyUser || '';
-    $('setPass').value = cfg.openSkyPass || '';
+    $('setClientId').value = cfg.openSkyClientId || '';
+    $('setClientSecret').value = cfg.openSkyClientSecret || '';
+    $('setBudget').value = cfg.dailyBudget || '';
     $('settingsModal').classList.remove('hidden');
   });
   $('modalClose').addEventListener('click', () => $('settingsModal').classList.add('hidden'));
   $('modalSave').addEventListener('click', async () => {
     await window.radar.setConfig({
-      openSkyUser: $('setUser').value.trim(),
-      openSkyPass: $('setPass').value,
+      openSkyClientId: $('setClientId').value.trim(),
+      openSkyClientSecret: $('setClientSecret').value.trim(),
+      dailyBudget: $('setBudget').value.trim() ? Number($('setBudget').value) : 0,
     });
     $('settingsModal').classList.add('hidden');
     $('srcStatus').className = 'srcStatus ok';
@@ -892,6 +913,12 @@
   });
 
   // ---------- 启动 ----------
+  window.radar.onGoto(({ icao, lat, lon }) => {
+    setView('plane');
+    map.flyTo([lat, lon], 10, { duration: 1.2 });
+    openDetail(icao);
+  });
+
   (async () => {
     const cfg = await window.radar.getConfig();
     if (cfg.mapCenter && cfg.mapZoom) {
@@ -905,7 +932,6 @@
       }
     }
     setInterval(refreshRadarTick, 6 * 60 * 1000);
-    pollTimer = setInterval(poll, state.refreshMs);
     poll();
   })();
 })();

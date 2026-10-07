@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src * data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src *" />
+  <title>航班雷达挂件</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="widget.css" />
+</head>
+<body>
+  <div class="card">
+    <div id="wmap"></div>
+
+    <div class="topbar">
+      <header class="drag">
+        <span id="wdot" class="wdot"></span>
+        <span class="wtitle">航班雷达</span>
+        <span id="wloc" class="wloc">北京</span>
+        <div class="spacer"></div>
+        <button id="wpin" class="wicon" title="钉在桌面 / 置顶">📌</button>
+        <button id="wclose" class="wicon" title="关闭挂件（大窗口保留）">✕</button>
+      </header>
+      <div class="warnline">
+        <span id="walert" class="walert">读取中…</span>
+        <span id="wsrc" class="wsrc"></span>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="widget.js"></script>
+</body>
+</html>
